@@ -1,0 +1,10 @@
+[Unit]
+Description=Re-apply Docker egress after MANET uplink changes
+
+[Path]
+PathChanged=/run/manet-uplink.env
+PathExists=/run/manet-uplink.env
+Unit=manet-docker-egress.service
+
+[Install]
+WantedBy=multi-user.target
