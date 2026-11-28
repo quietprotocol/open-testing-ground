@@ -1,0 +1,11 @@
+[Unit]
+Description=Allow Docker bridges to reach the MANET uplink
+After=nftables.service docker.service
+ConditionPathExists=/run/manet-uplink.env
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/manet-docker-egress.sh
+
+[Install]
+WantedBy=multi-user.target

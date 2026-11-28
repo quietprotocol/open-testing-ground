@@ -1,0 +1,4 @@
+#!/bin/bash
+# After 50-manet-uplink rebuilds the filter chains, restore Docker egress.
+set -euo pipefail
+exec /usr/local/sbin/manet-docker-egress.sh
