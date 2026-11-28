@@ -1,0 +1,32 @@
+---
+# Default variables for opentakserver-manet role
+
+opentakserver_manet_owner: "{{ ansible_user }}"
+opentakserver_manet_dir: "/home/{{ opentakserver_manet_owner }}/ots-docker"
+
+# Upstream ots-docker source (fetched as a tarball; MANET images ship without git)
+opentakserver_manet_upstream_tarball: https://github.com/milsimdk/ots-docker/archive/refs/heads/main.tar.gz
+
+# Compose file shared with the bash deployment
+opentakserver_manet_compose_src: "{{ role_path }}/../../../bash/opentakserver/compose.yaml"
+
+# Extra compose profiles to enable, e.g. ["mediamtx"]
+opentakserver_manet_compose_profiles: []
+
+opentakserver_manet_up_retries: 3
+opentakserver_manet_up_delay: 30
+
+# Let's Encrypt certificate for the web UI (443) and enrollment (8446) ports.
+# Paths are on the Ansible control machine; set them in the inventory.
+opentakserver_manet_letsencrypt: false
+opentakserver_manet_letsencrypt_fullchain: ""
+opentakserver_manet_letsencrypt_key: ""
+
+# Names this node's dnsmasq resolves to itself, e.g. ["ots.marmal.duckdns.org"]
+opentakserver_manet_dns_names: []
+# Empty uses the EUD DNS address from /etc/dnsmasq.d/mesh-eud.conf
+opentakserver_manet_dns_address: ""
+
+opentakserver_manet_health_url: http://127.0.0.1:8081/api/health
+opentakserver_manet_health_retries: 30
+opentakserver_manet_health_delay: 10

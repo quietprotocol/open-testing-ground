@@ -1,0 +1,27 @@
+---
+# Resolve the OpenTAKServer names to this node for its own EUDs, without internet.
+
+- name: Read MANET EUD dnsmasq config
+  ansible.builtin.slurp:
+    src: /etc/dnsmasq.d/mesh-eud.conf
+  register: opentakserver_manet_eud_conf
+  when: opentakserver_manet_dns_address | length == 0
+
+- name: Pick the address EUDs use for DNS on this node
+  ansible.builtin.set_fact:
+    opentakserver_manet_dns_target: >-
+      {{ opentakserver_manet_dns_address
+         or (opentakserver_manet_eud_conf.content | b64decode
+             | regex_search('(?m)^dhcp-option=6,([0-9.]+)$', '\1') | first) }}
+
+- name: Point OpenTAKServer names at this node
+  ansible.builtin.copy:
+    content: |
+      {% for name in opentakserver_manet_dns_names %}
+      address=/{{ name }}/{{ opentakserver_manet_dns_target }}
+      {% endfor %}
+    dest: /etc/dnsmasq.d/opentakserver.conf
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Restart dnsmasq

@@ -1,0 +1,21 @@
+---
+- name: Reload systemd-networkd
+  ansible.builtin.command: networkctl reload
+  changed_when: true
+
+- name: Restart docker
+  ansible.builtin.systemd_service:
+    name: docker
+    state: restarted
+  when: opentakserver_manet_docker_installed | default(false)
+
+- name: Restart nginx-proxy
+  ansible.builtin.command:
+    cmd: docker compose restart nginx-proxy
+    chdir: "{{ opentakserver_manet_dir }}"
+  changed_when: true
+
+- name: Restart dnsmasq
+  ansible.builtin.systemd_service:
+    name: dnsmasq
+    state: restarted

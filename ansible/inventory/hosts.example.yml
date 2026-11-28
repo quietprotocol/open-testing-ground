@@ -23,3 +23,19 @@ all:
         device_user: root
         ansible_python_interpreter: auto_silent
 
+    # Debian-based MANET nodes (opentakserver-manet role)
+    manet_nodes:
+      hosts:
+        mesh-582a:
+          ansible_host: 10.30.2.28
+      vars:
+        ansible_user: radio
+        ansible_password: "{{ lookup('ansible.builtin.env', 'MANET_RADIO_PASSWORD') }}"
+        ansible_become_password: "{{ lookup('ansible.builtin.env', 'MANET_RADIO_PASSWORD') }}"
+        ansible_python_interpreter: /usr/bin/python3
+        opentakserver_manet_letsencrypt: true
+        opentakserver_manet_letsencrypt_fullchain: ~/.acme.sh/*.example.duckdns.org_ecc/fullchain.cer
+        opentakserver_manet_letsencrypt_key: ~/.acme.sh/*.example.duckdns.org_ecc/*.example.duckdns.org.key
+        opentakserver_manet_dns_names:
+          - ots.example.duckdns.org
+
