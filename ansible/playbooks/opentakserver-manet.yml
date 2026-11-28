@@ -1,0 +1,11 @@
+---
+# Playbook for OpenTAKServer on MANET (Debian) nodes
+# Usage: MANET_RADIO_PASSWORD=... ansible-playbook playbooks/opentakserver-manet.yml
+
+- name: Deploy OpenTAKServer on MANET nodes
+  hosts: manet_nodes
+  gather_facts: yes
+  become: yes
+
+  roles:
+    - opentakserver-manet

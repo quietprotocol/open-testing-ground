@@ -1,0 +1,54 @@
+---
+# Serve a Let's Encrypt certificate on the web UI (443) and enrollment (8446) ports.
+# 8443 and 8089 keep the OpenTAKServer certificate because they verify client certificates.
+
+- name: Ensure Let's Encrypt certificate paths are set
+  ansible.builtin.assert:
+    that:
+      - opentakserver_manet_letsencrypt_fullchain | length > 0
+      - opentakserver_manet_letsencrypt_key | length > 0
+    fail_msg: "Set opentakserver_manet_letsencrypt_fullchain and opentakserver_manet_letsencrypt_key in the inventory"
+
+- name: Ensure OpenTAKServer CA directory exists
+  ansible.builtin.file:
+    path: "{{ opentakserver_manet_dir }}/persistent/ots/ca"
+    state: directory
+    mode: '0775'
+
+- name: Copy Let's Encrypt certificate chain
+  ansible.builtin.copy:
+    src: "{{ opentakserver_manet_letsencrypt_fullchain | expanduser }}"
+    dest: "{{ opentakserver_manet_dir }}/persistent/ots/ca/letsencrypt_fullchain.cer"
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Restart nginx-proxy
+
+- name: Copy Let's Encrypt private key
+  ansible.builtin.copy:
+    src: "{{ opentakserver_manet_letsencrypt_key | expanduser }}"
+    dest: "{{ opentakserver_manet_dir }}/persistent/ots/ca/letsencrypt_privkey.key"
+    owner: root
+    group: root
+    mode: '0600'
+  no_log: true
+  notify: Restart nginx-proxy
+
+# Baked into the nginx image at build time (persistent/nginx/Dockerfile).
+- name: Add Let's Encrypt nginx include
+  ansible.builtin.copy:
+    src: letsencrypt_certificate
+    dest: "{{ opentakserver_manet_dir }}/persistent/nginx/includes/letsencrypt_certificate"
+    owner: "{{ opentakserver_manet_owner }}"
+    group: "{{ opentakserver_manet_owner }}"
+    mode: '0644'
+
+- name: Use the Let's Encrypt certificate on the web UI and enrollment ports
+  ansible.builtin.replace:
+    path: "{{ opentakserver_manet_dir }}/persistent/nginx/templates/{{ item }}"
+    regexp: 'include includes\.d/opentakserver_certificate;'
+    replace: 'include includes.d/letsencrypt_certificate;'
+  loop:
+    - https-443.conf.template
+    - https-8446.conf.template
+  notify: Restart nginx-proxy
