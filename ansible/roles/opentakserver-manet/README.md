@@ -30,7 +30,7 @@ MANET_RADIO_PASSWORD='...' ansible-playbook playbooks/opentakserver-manet.yml --
 MANET_RADIO_PASSWORD='...' ansible-playbook playbooks/opentakserver-manet.yml
 ```
 
-Tags: `ots-docker`, `ots-fetch`, `ots-certs`, `ots-up`, `ots-dns`.
+Tags: `ots-docker`, `ots-fetch`, `ots-nginx`, `ots-certs`, `ots-up`, `ots-dns`.
 
 Connect clients to `ots.marmal.duckdns.org` rather than an IP address, so the certificate name matches.
 

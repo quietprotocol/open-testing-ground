@@ -135,6 +135,19 @@
   tags:
     - ots-fetch
 
+# socket.io rejects an Origin carrying the published port (8440/8880).
+- name: Send socket.io an Origin without the published port
+  ansible.builtin.lineinfile:
+    path: "{{ opentakserver_manet_dir }}/persistent/nginx/templates/{{ item.template }}"
+    insertafter: 'proxy_set_header Connection "Upgrade";'
+    line: '        proxy_set_header Origin "{{ item.scheme }}://$host";'
+  loop:
+    - { template: https-443.conf.template, scheme: https }
+    - { template: http-80.conf.template, scheme: http }
+  notify: Restart nginx-proxy
+  tags:
+    - ots-nginx
+
 - name: Configure Let's Encrypt certificate
   ansible.builtin.include_tasks:
     file: letsencrypt.yml
